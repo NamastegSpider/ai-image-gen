@@ -1,0 +1,49 @@
+{
+  "name": "remixserver",
+  "version": "1.0.0",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "Robust Remix Server with proper architecture implementation",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@paypal/paypal-server-sdk": "^1.1.0",
+    "@supabase/supabase-js": "^2.55.0",
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.2.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
+    "node-fetch": "^3.3.2",
+    "nodemon": "^3.1.10",
+    "replicate": "^1.0.1",
+    "sharp": "^0.33.4",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "imports": {
+    "#config/*": "./src/config/*",
+    "#utils/*": "./src/utils/*",
+    "#services/*": "./src/api/v1/services/*",
+    "#controllers/*": "./src/api/v1/controllers/*",
+    "#validators/*": "./src/api/v1/validators/*"
+  }
+}

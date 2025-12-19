@@ -186,12 +186,16 @@ export const getUnifiedImageVariations = async (req, res) => {
       });
     }
 
-    const { model, userId, optionalInputs } = req.body;
+    const { userId, optionalInputs } = req.body;
 
-    const modelFn = VariationModelRepository[model];
+    // Hardcode google/nano-banana as primary model
+    const hardcodedModel = "google/nano-banana";
+    const selectedModel = hardcodedModel;
+
+    const modelFn = VariationModelRepository[selectedModel];
 
     if (!modelFn) {
-      return res.status(400).json({ success: false, error: "Invalid model" });
+      return res.status(400).json({ success: false, error: `Unsupported model: ${selectedModel}` });
     }
 
     if (!userId) {
@@ -219,7 +223,7 @@ export const getUnifiedImageVariations = async (req, res) => {
       .createHash("sha1")
       .update(req.file.buffer)
       .digest("hex");
-    const key = `flux:${hash}:${userId}:${model}`;
+    const key = `flux:${hash}:${userId}:${selectedModel}`;
 
     if (inflight.has(key)) {
       const existing = inflight.get(key);
@@ -277,7 +281,7 @@ export const getUnifiedImageVariations = async (req, res) => {
         userId: userId,
         inputFilePath: imageUrl,
         outputUrls: variationUrls,
-        model,
+        model: selectedModel,
         provider: "replicate",
         providerRunId: p.id,
       });

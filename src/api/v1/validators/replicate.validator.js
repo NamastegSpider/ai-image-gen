@@ -294,11 +294,8 @@ export const validateUnifiedReplicateRequest = (req, res, next) => {
       modelConfig,
     } = req.body || {};
 
-    const flag = (model).toString().trim().toLowerCase();
-    if (!flag) {
-      throw new ApiError(400, "Model flag (model or modelName) is required", "MISSING_MODEL_FLAG");
-    }
-
+    // Model is now optional since it's hardcoded in controller (qwen/qwen-image-edit-plus)
+    // But if provided, it will be used as fallback
 
     // Common prompt validation
     if (!prompt || typeof prompt !== "string" || !prompt.trim()) {

@@ -3,6 +3,8 @@ import {
   generateFluxReduxVariations,
   generateImageVariations,
   generateQwenImageEdit,
+  generateGemini3ProImagePreview,
+  generateNanoBanana,
 } from "#services/imageVariations.service.js";
 import {
   generateImage,
@@ -33,6 +35,9 @@ export const VariationModelRepository = {
   "flux-kontext-pro": generateFluxVariations,
   "flux-redux-dev": generateFluxReduxVariations,
   "qwen-image-edit": generateQwenImageEdit,
+  "qwen/qwen-image-edit-plus": generateQwenMultiImageEditPlus,
+  "google/gemini-3-pro-image-preview": generateGemini3ProImagePreview,
+  "google/nano-banana": generateNanoBanana,
 };
 
 export const HistoryRepository = {

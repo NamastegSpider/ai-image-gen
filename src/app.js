@@ -98,6 +98,30 @@ app.get("/", (req, res) => {
   });
 });
 
+// Debug endpoint - list all registered routes
+app.get("/api/v1/debug/routes", (req, res) => {
+  const routes = [];
+  app._router.stack.forEach((middleware) => {
+    if (middleware.route) {
+      routes.push({
+        path: middleware.route.path,
+        methods: Object.keys(middleware.route.methods),
+      });
+    } else if (middleware.name === "router") {
+      middleware.handle.stack.forEach((handler) => {
+        if (handler.route) {
+          routes.push({
+            path: middleware.regexp.source,
+            route: handler.route.path,
+            methods: Object.keys(handler.route.methods),
+          });
+        }
+      });
+    }
+  });
+  res.json({ registeredRoutes: routes });
+});
+
 // API routes
 // app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/replicate", replicateRoutes);

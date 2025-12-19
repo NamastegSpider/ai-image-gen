@@ -459,3 +459,168 @@ export const generateQwenImageEdit = async (imageUrl, options = {}) => {
     },
   };
 };
+
+/**
+ * Generate image variations using Google Gemini 3 Pro Image Preview model
+ */
+export const generateGemini3ProImagePreview = async (imageUrl, options = {}) => {
+  const replicate = new Replicate({ auth: process.env.REPLICATE_API_TOKEN });
+
+  // Define different editing prompts for variations
+  const prompts = mixedPrompts2;
+  const results = [];
+
+  if (options) {
+    console.log("options are ", options);
+  }
+
+  for (let i = 0; i < prompts.length; i++) {
+    const prompt = prompts[i];
+    let finalPrompt = prompt;
+    if (options.optionalInputs && options.optionalInputs.length > 0) {
+      const userPrompt = options.optionalInputs[i];
+      if (
+        userPrompt !== "" &&
+        userPrompt !== null &&
+        userPrompt !== undefined
+      ) {
+        finalPrompt = `${userPrompt}\n${styleGuidelines}`;
+      }
+    }
+
+    console.log("finalPrompt for the variation ", i + 1, " is ", finalPrompt);
+
+    // Build input with model-specific parameters
+    const input = {
+      image: imageUrl,
+      prompt: finalPrompt,
+      // Add any additional parameters from options if needed
+      ...(options.modelConfig || {}),
+    };
+
+    try {
+      const output = await replicate.run("google/gemini-3-pro-image-preview", { input });
+
+      // Extract the URL from the output
+      let url;
+      if (Array.isArray(output) && output.length > 0) {
+        const item = output[0];
+        url = typeof item.url === "function" ? item.url() : item.url || item;
+      } else if (output && output.url) {
+        url = typeof output.url === "function" ? output.url() : output.url;
+      } else if (typeof output === "string") {
+        url = output;
+      }
+
+      if (!url) {
+        throw new Error("Failed to get URL from Gemini 3 Pro Image Preview output");
+      }
+
+      results.push({
+        id: `gemini_3_pro_${Date.now()}_${i}`,
+        url,
+        index: i + 1,
+        size: "match_input_image",
+        generatedAt: new Date().toISOString(),
+        prompt,
+      });
+    } catch (error) {
+      console.error(`❌ Gemini 3 Pro Image Preview variation ${i + 1} failed:`, error);
+      // Continue with next variation even if one fails
+      continue;
+    }
+  }
+
+  if (results.length === 0) {
+    const error = new Error("All Gemini 3 Pro Image Preview variations failed");
+    error.statusCode = 500;
+    throw error;
+  }
+
+  return {
+    variations: results,
+    metadata: {
+      variationsCount: results.length,
+      model: "google/gemini-3-pro-image-preview",
+      apiType: "replicate",
+      inputImage: imageUrl,
+      prompts: prompts.slice(0, results.length), // Only include successful prompts
+    },
+  };
+};
+
+/**
+ * Generate image variations using google/nano-banana (Replicate)
+ */
+export const generateNanoBanana = async (imageUrl, options = {}) => {
+  const replicate = new Replicate({ auth: process.env.REPLICATE_API_TOKEN });
+
+  const prompts = mixedPrompts2;
+  const results = [];
+
+  for (let i = 0; i < prompts.length; i++) {
+    const prompt = prompts[i];
+    let finalPrompt = prompt;
+
+    if (options.optionalInputs && options.optionalInputs.length > 0) {
+      const userPrompt = options.optionalInputs[i];
+      if (userPrompt !== "" && userPrompt !== null && userPrompt !== undefined) {
+        finalPrompt = `${userPrompt}\n${styleGuidelines}`;
+      }
+    }
+
+    const input = {
+      image: imageUrl,
+      prompt: finalPrompt,
+      ...(options.modelConfig || {}),
+    };
+
+    try {
+      const output = await replicate.run("google/nano-banana", { input });
+
+      // Extract the URL from the output (match other variation functions)
+      let url;
+      if (Array.isArray(output) && output.length > 0) {
+        const item = output[0];
+        url = typeof item.url === "function" ? item.url() : item.url || item;
+      } else if (output && output.url) {
+        url = typeof output.url === "function" ? output.url() : output.url;
+      } else if (typeof output === "string") {
+        url = output;
+      }
+
+      if (!url) {
+        throw new Error("Failed to get URL from nano-banana output");
+      }
+
+      results.push({
+        id: `nano_banana_${Date.now()}_${i}`,
+        url,
+        index: i + 1,
+        size: "match_input_image",
+        generatedAt: new Date().toISOString(),
+        prompt,
+      });
+    } catch (error) {
+      console.error(`❌ nano-banana variation ${i + 1} failed:`, error);
+      continue;
+    }
+  }
+
+  if (results.length === 0) {
+    const error = new Error("All nano-banana variations failed");
+    error.statusCode = 500;
+    throw error;
+  }
+
+  return {
+    variations: results,
+    metadata: {
+      variationsCount: results.length,
+      model: "google/nano-banana",
+      apiType: "replicate",
+      inputImage: imageUrl,
+      prompts: prompts.slice(0, results.length),
+    },
+  };
+};

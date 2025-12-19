@@ -284,16 +284,26 @@ export const runReplicateModel = async (req, res) => {
       personalInfo,
     } = req.body;
 
-    const modelFn = RemixRepository[model];
+    // Hardcode qwen/qwen-image-edit-plus as primary model, fallback to input model if not available
+    const hardcodedModel = "qwen/qwen-image-edit-plus";
+    //const hardcodedModel="google/gemini-3-pro-image-preview"
+    let selectedModel = hardcodedModel;
+
+    // If hardcoded model is not available, use input model as fallback
+    if (!RemixRepository[hardcodedModel]) {
+      selectedModel = model || hardcodedModel;
+    }
+
+    const modelFn = RemixRepository[selectedModel];
     if (!modelFn) {
       throw new ApiError(
         400,
-        `Unsupported model: ${model}`,
+        `Unsupported model: ${selectedModel}`,
         "UNSUPPORTED_MODEL"
       );
     }
 
-    console.log("The current model is :", modelFn);
+    console.log("The current model is :", selectedModel);
 
     const eligibility = await usageLimitService.checkJobEligibility(
       userId,
